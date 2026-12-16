@@ -32,6 +32,19 @@ jobs:
             brew list --formula "$f" >/dev/null 2>&1 || brew install --quiet "$f"
           done
 
+      - name: Environment
+        run: |
+          sw_vers
+          zsh --version
+          echo "TERM=${TERM:-<unset>}"
+          for t in gls gdircolors ggrep; do
+            if command -v "$t" >/dev/null; then echo "$t: $("$t" --version | head -1)"; else echo "$t: not installed"; fi
+          done
+          if command -v gdircolors >/dev/null; then
+            echo "gdircolors -b (TERM as is): $(gdircolors -b | head -1 | tr ':' '\n' | grep -c '=') entries"
+            echo "gdircolors -b (TERM=xterm-256color): $(TERM=xterm-256color gdircolors -b | head -1 | tr ':' '\n' | grep -c '=') entries"
+          fi
+
       - name: Lint
         run: |
           zsh -n zsh/linuxify.zsh install.sh uninstall.sh terminal/install-profile.sh tests/run.zsh

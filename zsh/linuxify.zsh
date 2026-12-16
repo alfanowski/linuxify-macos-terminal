@@ -40,7 +40,10 @@ if [[ -z $LINUXIFY_NO_GNU ]] && (( $+commands[gls] && $+commands[gdircolors] ));
   # GNU ls from Homebrew coreutils: also colors by extension, exactly like Linux
   # (images/video bold magenta, archives bold red, audio cyan, backups gray).
   # Interactive alias only: scripts keep running the system BSD ls.
-  eval "$(gdircolors -b)"                 # GNU's default database, as on Ubuntu/Kali
+  # GNU's default database, as on Ubuntu/Kali. gdircolors prints it only when $TERM is in
+  # its own list of color terminals, so pin a known one: whether to color is still decided
+  # per command by `ls --color=auto` (stdout is a terminal).
+  eval "$(TERM=xterm-256color gdircolors -b)"
   () {                                    # replace (not shadow) the overridden keys
     local -a db=(${(s.:.)LS_COLORS}) ov=(${(s.:.)_linuxify_ls_overrides})
     local pat="(${(j:|:)${(@)ov%%=*}})=*" # e.g. (pi|bd|...)=*; (@): per element, not joined

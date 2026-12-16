@@ -64,8 +64,12 @@ o=$(render $TMP/detached);                      expect "detached HEAD: short has
 o=$(render $TMP/100%done);                      expect "'%' in a path is literal"           "$o" '100%done]'
 o=$(render $TMP/longbranch 'COLUMNS=60');       expect "narrow window: branch shortened"    "$o" '…]'
 width_le "60 columns: line fits" "$o" 58
-o=$(render $TMP/longbranch 'COLUMNS=40');       expect "40 columns: identity dropped last"  "$o" '╭──[…/longbranch]' "($USER)"
-width_le "40 columns: line fits" "$o" 38
+o=$(render $TMP/longbranch 'COLUMNS=40');       width_le "40 columns: line fits" "$o" 38
+# Width where the line fits only without "(user)": with it, the shortest form is
+# ╭──(user)-[…/longbranch]-[feature/…] = ${#USER} + 32 cells; without it, 30.
+integer cols=$(( ${#USER} + 32 ))
+o=$(render $TMP/longbranch "COLUMNS=$cols");    expect "identity is dropped last, when nothing else fits" "$o" '╭──[…/longbranch]-[feature/…]' "($USER)"
+width_le "  ...and the line then fits" "$o" $(( cols - 2 ))
 o=$(render $TMP/dirty '_linuxify_ran=1; _linuxify_t0=$(( EPOCHREALTIME - 75 )); _linuxify_t0_set=1; (exit 2)')
 expect "duration and error together"            "$o" '-[took 1m15s]-[✘ 2]'
 width_le "every segment at 80 columns"          "$o" 78
@@ -99,6 +103,7 @@ if [[ -z ${LINUXIFY_NO_GNU-} ]] && (( $+commands[gls] && $+commands[ggrep] )); t
   expect "grep is GNU grep" "$o" "grep is an alias for ggrep --color=auto"
   expect "egrep maps to grep -E" "$o" "egrep is an alias for ggrep -E --color=auto"
   o=$(tools 'print -r -- $LS_COLORS'); expect "per-extension colors present" "$o" '*.tar=01;31'
+  o=$(env -u TERM zsh -f -i -c "source ${(q)LX}; print -r -- \$LS_COLORS" 2>&1); expect "per-extension colors even with TERM unset" "$o" '*.tar=01;31'
 else
   o=$(LINUXIFY_NO_GNU=1 tools 'whence -w ls; print -r -- $CLICOLOR $LSCOLORS')
   expect "BSD fallback: ls untouched, CLICOLOR on" "$o" $'ls: command\n1 ExGxFxdxCxDxDxabadacag'
