@@ -11,7 +11,7 @@ Calibrated colors, a Kali-style zsh prompt, GNU `ls` and `grep`, a `clear` that 
 <img src="https://img.shields.io/badge/macOS-Terminal.app-1e1e1e.svg" alt="macOS Terminal.app">
 <img src="https://img.shields.io/badge/shell-zsh-5fd7e0.svg" alt="zsh">
 
-<sub>no prompt framework · one file sourced by your .zshrc · 50 tests · every color measured on screen</sub>
+<sub>no prompt framework · one file sourced by your .zshrc · 52 tests · every color measured on screen</sub>
 
 </div>
 
@@ -39,7 +39,7 @@ it without replacing your terminal, your shell or your commands: you keep typing
 
 | **Measured, not eyeballed** | **Nothing new to learn** | **Tested and reversible** |
 | :-- | :-- | :-- |
-| Terminal decodes profile colors with a 1.8 gamma, which is why hand-made themes look pale. Every color here is re-encoded and verified on screen to 0/255 on grays. | Plain zsh and git, no framework. GNU tools are interactive aliases: scripts still get the system binaries. | 50 tests in CI, including a real-terminal check that hostile branch names cannot run code. One command uninstalls. |
+| Terminal decodes profile colors with a 1.8 gamma, which is why hand-made themes look pale. Every color here is re-encoded and verified on screen to 0/255 on grays. | Plain zsh and git, no framework. GNU tools are interactive aliases: scripts still get the system binaries. | 52 tests in CI, including a real-terminal check that hostile branch names cannot run code. One command uninstalls. |
 
 ## Install
 
