@@ -1,0 +1,56 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.tools }} tools
+    runs-on: macos-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        tools: [gnu, bsd]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install GNU ls and grep
+        if: matrix.tools == 'gnu'
+        run: |
+          for f in coreutils grep; do
+            brew list --formula "$f" >/dev/null 2>&1 || brew install --quiet "$f"
+          done
+
+      - name: Environment
+        run: |
+          sw_vers
+          zsh --version
+          echo "TERM=${TERM:-<unset>}"
+          for t in gls gdircolors ggrep; do
+            if command -v "$t" >/dev/null; then echo "$t: $("$t" --version | head -1)"; else echo "$t: not installed"; fi
+          done
+          if command -v gdircolors >/dev/null; then
+            echo "gdircolors -b (TERM as is): $(gdircolors -b | head -1 | tr ':' '\n' | grep -c '=') entries"
+            echo "gdircolors -b (TERM=xterm-256color): $(TERM=xterm-256color gdircolors -b | head -1 | tr ':' '\n' | grep -c '=') entries"
+          fi
+
+      - name: Lint
+        run: |
+          zsh -n zsh/linuxify.zsh install.sh uninstall.sh terminal/install-profile.sh tests/run.zsh
+          python3 -m py_compile terminal/graphite.py
+
+      - name: Test suite
+        env:
+          LINUXIFY_NO_GNU: ${{ matrix.tools == 'bsd' && '1' || '' }}
+        run: zsh tests/run.zsh
